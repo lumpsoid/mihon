@@ -3,6 +3,12 @@ package eu.kanade.presentation.more.settings.screen.about
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,6 +66,7 @@ import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -73,6 +80,7 @@ fun AboutScreen() {
     var isCheckingUpdates by remember { mutableStateOf(false) }
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
     val is24HourSystem = rememberIs24HourSystem()
+    val eInkMode = LocalEInkMode.current
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -115,7 +123,12 @@ fun AboutScreen() {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
+                            // E-ink smears a fade, so there the spinner appears and goes at once
+                            AnimatedVisibility(
+                                visible = isCheckingUpdates,
+                                enter = if (eInkMode) EnterTransition.None else fadeIn() + expandIn(),
+                                exit = if (eInkMode) ExitTransition.None else shrinkOut() + fadeOut(),
+                            ) {
                                 IndeterminateProgressIndicator(
                                     modifier = Modifier.size(28.dp),
                                     strokeWidth = 3.dp,

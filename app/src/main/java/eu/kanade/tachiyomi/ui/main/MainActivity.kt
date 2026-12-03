@@ -603,7 +603,11 @@ class MainActivity : BaseActivity() {
     @Suppress("Deprecation")
     private fun setSplashScreenExitAnimation(splashScreen: SplashScreen?) {
         val root = findViewById<View>(android.R.id.content)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && splashScreen != null) {
+        if (
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+            splashScreen != null &&
+            !appGraph.uiPreferences.eInkMode.get()
+        ) {
             window.statusBarColor = Color.TRANSPARENT
             window.navigationBarColor = Color.TRANSPARENT
 

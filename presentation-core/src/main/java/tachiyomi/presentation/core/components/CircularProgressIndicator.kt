@@ -30,9 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 
 /**
- * A combined [CircularProgressIndicator] that always rotates.
+ * A combined [CircularProgressIndicator] that always rotates, or in e-ink mode a still percentage.
  *
  * By always rotating we give the feedback to the user that the application isn't 'stuck'.
  */
@@ -41,6 +45,20 @@ fun CombinedCircularProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalEInkMode.current) {
+        // A turning ring smears on e-ink, so there progress is a still percentage in 10% steps
+        val percent = rememberEInkSampled { (progress() * 10).toInt() * 10 }
+        if (percent == 0) {
+            IndeterminateProgressIndicator(modifier = modifier)
+        } else {
+            Text(
+                text = stringResource(MR.strings.progress_percent, percent),
+                modifier = modifier,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        return
+    }
     AnimatedContent(
         targetState = progress() == 0f,
         transitionSpec = { fadeIn() togetherWith fadeOut() },

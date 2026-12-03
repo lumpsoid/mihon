@@ -1,6 +1,8 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +42,7 @@ import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.util.LocalEInkMode
 
 private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
 private val readerBarsFadeAnimationSpec = tween<Float>(150)
@@ -82,6 +85,11 @@ fun ReaderAppBars(
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
 ) {
+    // E-ink smears a slide, so there the bars appear and go at once
+    val eInkMode = LocalEInkMode.current
+    val slideSpec: FiniteAnimationSpec<IntOffset> = if (eInkMode) snap() else readerBarsSlideAnimationSpec
+    val fadeSpec: FiniteAnimationSpec<Float> = if (eInkMode) snap() else readerBarsFadeAnimationSpec
+
     val backgroundColor = MaterialTheme.colorScheme
         .surfaceColorAtElevation(3.dp)
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
@@ -89,8 +97,8 @@ fun ReaderAppBars(
     Column(modifier = Modifier.fillMaxHeight()) {
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(readerBarsSlideAnimationSpec) { -it } + fadeIn(readerBarsFadeAnimationSpec),
-            exit = slideOutVertically(readerBarsSlideAnimationSpec) { -it } + fadeOut(readerBarsFadeAnimationSpec),
+            enter = slideInVertically(slideSpec) { -it } + fadeIn(fadeSpec),
+            exit = slideOutVertically(slideSpec) { -it } + fadeOut(fadeSpec),
         ) {
             ReaderTopBar(
                 modifier = Modifier
@@ -115,10 +123,10 @@ fun ReaderAppBars(
                 Row(modifier = Modifier.weight(1f)) {
                     AnimatedVisibility(
                         visible = visible,
-                        enter = slideInHorizontally(readerBarsSlideAnimationSpec) { if (sliderOnLeft) -it else it } +
-                            fadeIn(readerBarsFadeAnimationSpec),
-                        exit = slideOutHorizontally(readerBarsSlideAnimationSpec) { if (sliderOnLeft) -it else it } +
-                            fadeOut(readerBarsFadeAnimationSpec),
+                        enter = slideInHorizontally(slideSpec) { if (sliderOnLeft) -it else it } +
+                            fadeIn(fadeSpec),
+                        exit = slideOutHorizontally(slideSpec) { if (sliderOnLeft) -it else it } +
+                            fadeOut(fadeSpec),
                     ) {
                         Row {
                             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
@@ -147,10 +155,10 @@ fun ReaderAppBars(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
-                        enter = slideInVertically(readerBarsSlideAnimationSpec) { it } +
-                            fadeIn(readerBarsFadeAnimationSpec),
-                        exit = slideOutVertically(readerBarsSlideAnimationSpec) { it } +
-                            fadeOut(readerBarsFadeAnimationSpec),
+                        enter = slideInVertically(slideSpec) { it } +
+                            fadeIn(fadeSpec),
+                        exit = slideOutVertically(slideSpec) { it } +
+                            fadeOut(fadeSpec),
                     ) {
                         Box(contentAlignment = Alignment.BottomEnd) {
                             AutoScrollControls(
@@ -168,8 +176,8 @@ fun ReaderAppBars(
 
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(readerBarsSlideAnimationSpec) { it } + fadeIn(readerBarsFadeAnimationSpec),
-            exit = slideOutVertically(readerBarsSlideAnimationSpec) { it } + fadeOut(readerBarsFadeAnimationSpec),
+            enter = slideInVertically(slideSpec) { it } + fadeIn(fadeSpec),
+            exit = slideOutVertically(slideSpec) { it } + fadeOut(fadeSpec),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
                 if (showAutoScrollControls && chapterNavigatorType.isHorizontal()) {

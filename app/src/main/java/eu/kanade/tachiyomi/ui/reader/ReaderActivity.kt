@@ -100,6 +100,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerEasing
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.Action
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
+import eu.kanade.tachiyomi.ui.reader.viewer.swipeStepInput
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -508,15 +509,19 @@ class ReaderActivity : BaseActivity() {
         val colorFilter = remember(general.grayscale, general.invertedColors) {
             viewerColorFilter(general.grayscale, general.invertedColors)
         }
+        val eInkMode = LocalEInkMode.current
 
         // Each viewer filters its page images alone: transition, loading and error pages keep their colours.
         CompositionLocalProvider(LocalPageColorFilter provides colorFilter) {
             key(viewer) {
-                viewer?.Content(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(insets),
-                )
+                viewer?.let { current ->
+                    current.Content(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(insets)
+                            .then(if (eInkMode && current.isScrollable) Modifier.swipeStepInput(current) else Modifier),
+                    )
+                }
             }
         }
     }

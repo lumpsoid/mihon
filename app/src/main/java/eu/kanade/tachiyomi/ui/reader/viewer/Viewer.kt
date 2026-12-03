@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
 import android.view.ViewConfiguration
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
@@ -10,12 +12,14 @@ import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.node.requireView
 import androidx.compose.ui.unit.IntSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
+import kotlin.math.abs
 import kotlin.math.pow
 
 /**
@@ -127,4 +131,34 @@ private class MouseWheelInputNode(var easing: ViewerEasing) : Modifier.Node(), P
     }
 
     override fun onCancelPointerInput() {}
+}
+
+/**
+ * Turns a swipe up or down into one [Viewer.moveForward] or [Viewer.moveBackward], instead of a drag and a
+ * fling, for e-ink screens. Taps, pinches and sideways pans pass through.
+ */
+fun Modifier.swipeStepInput(viewer: Viewer): Modifier = pointerInput(viewer) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var isSwipe = false
+        var isMultiTouch = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.changes.size > 1) isMultiTouch = true
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            val drag = change.position - down.position
+            val isVertical = abs(drag.y) > abs(drag.x)
+            if (!isSwipe && !isMultiTouch && isVertical && drag.getDistance() > viewConfiguration.touchSlop) {
+                isSwipe = true
+            }
+            // Consumed changes make the viewer drop its drag and fling
+            if (isSwipe) event.changes.forEach { it.consume() }
+            if (!change.pressed) {
+                if (isSwipe) {
+                    if (drag.y < 0) viewer.moveForward() else viewer.moveBackward()
+                }
+                break
+            }
+        }
+    }
 }

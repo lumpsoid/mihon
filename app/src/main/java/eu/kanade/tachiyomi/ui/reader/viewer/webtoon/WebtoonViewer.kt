@@ -30,6 +30,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.util.LocalEInkMode
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.max
@@ -195,7 +196,7 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
         }
         AndroidView(
             factory = { frame },
-            modifier = modifier.mouseWheelInput(this),
+            modifier = modifier.mouseWheelInput(this, instant = LocalEInkMode.current),
         )
     }
 

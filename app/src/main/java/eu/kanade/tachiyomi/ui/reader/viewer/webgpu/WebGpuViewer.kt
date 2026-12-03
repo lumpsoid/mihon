@@ -66,6 +66,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.util.LocalEInkMode
 import java.io.FilterInputStream
 import java.lang.ref.WeakReference
 import java.util.TreeSet
@@ -1067,7 +1068,7 @@ open class WebGpuViewer(
 
     @Composable
     override fun Content(modifier: Modifier) {
-        ImageViewer(modifier = modifier.mouseWheelInput(this), state = viewerState)
+        ImageViewer(modifier = modifier.mouseWheelInput(this, instant = LocalEInkMode.current), state = viewerState)
     }
 
     // A step of the library's own pinch, which is private: the page moves by the focus' offset from the screen's

@@ -34,6 +34,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.util.LocalEInkMode
 import kotlin.math.min
 
 /**
@@ -182,7 +183,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         }
         AndroidView(
             factory = { context -> DisallowInterceptBarrier(context).apply { addView(pager) } },
-            modifier = modifier.mouseWheelInput(this),
+            modifier = modifier.mouseWheelInput(this, instant = LocalEInkMode.current),
         )
     }
 

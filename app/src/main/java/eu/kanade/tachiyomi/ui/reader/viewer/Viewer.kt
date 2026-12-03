@@ -78,14 +78,19 @@ val LocalPageColorFilter = compositionLocalOf<ColorFilter?> { null }
 
 /**
  * Zooms with Ctrl and the mouse wheel, and otherwise scrolls with it, or turns pages in a viewer that doesn't scroll.
+ * In one step each with [instant].
  */
-fun Modifier.mouseWheelInput(viewer: Viewer): Modifier = this then MouseWheelInputElement(viewer)
+fun Modifier.mouseWheelInput(viewer: Viewer, instant: Boolean): Modifier =
+    this then MouseWheelInputElement(viewer, instant)
 
-private data class MouseWheelInputElement(val viewer: Viewer) : ModifierNodeElement<MouseWheelInputNode>() {
-    override fun create() = MouseWheelInputNode(ViewerEasing(viewer))
+private data class MouseWheelInputElement(val viewer: Viewer, val instant: Boolean) :
+    ModifierNodeElement<MouseWheelInputNode>() {
+    override fun create() = MouseWheelInputNode(ViewerEasing(viewer, instant))
 
     override fun update(node: MouseWheelInputNode) {
-        if (node.easing.viewer != viewer) node.easing = ViewerEasing(viewer)
+        if (node.easing.viewer != viewer || node.easing.instant != instant) {
+            node.easing = ViewerEasing(viewer, instant)
+        }
     }
 }
 

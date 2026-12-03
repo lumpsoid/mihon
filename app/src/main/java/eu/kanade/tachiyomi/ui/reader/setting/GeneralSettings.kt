@@ -17,6 +17,10 @@ data class GeneralSettings(
     val volumeKeysInverted: Boolean,
     val alwaysShowChapterTransition: Boolean,
     val navigationOverlayOnStart: Boolean,
+    /**
+     * Whether to move in single steps, for e-ink screens. [usePageTransitions] and [doubleTapAnimDuration] follow it.
+     */
+    val eInkMode: Boolean,
 ) {
     val automaticBackground: Boolean
         get() = theme == ReaderPreferences.ReaderTheme.AUTOMATIC

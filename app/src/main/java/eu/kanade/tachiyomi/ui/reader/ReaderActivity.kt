@@ -128,7 +128,9 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.collectAsState
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
@@ -151,7 +153,11 @@ class ReaderActivity : BaseActivity() {
 
     val viewModel by viewModels<ReaderViewModel> { graph.viewModelFactory }
     val settingsViewModel by viewModels<ReaderSettingsViewModel> {
-        viewModelFactory { initializer { ReaderSettingsViewModel(viewModel, readerPreferences, preferences) } }
+        viewModelFactory {
+            initializer {
+                ReaderSettingsViewModel(viewModel, readerPreferences, preferences, graph.uiPreferences)
+            }
+        }
     }
     private var assistUrl: String? = null
 
@@ -178,6 +184,9 @@ class ReaderActivity : BaseActivity() {
 
     /** Whether the key being released was held, and so has scrolled already. */
     private var isKeyHeld = false
+
+    /** In e-ink mode, how far a held key has scrolled the long strip less than a screen, in pixels, still to go. */
+    private var heldKeyScroll = 0f
 
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
@@ -235,7 +244,8 @@ class ReaderActivity : BaseActivity() {
             val keyViewer by viewerFlow.collectAsState()
             // Ends an ease in progress with its viewer, which is gone once replaced
             val keyScope = key(keyViewer) { rememberCoroutineScope() }
-            val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
+            val eInkMode = LocalEInkMode.current
+            val keyEasing = remember(keyViewer, eInkMode) { keyViewer?.let { ViewerEasing(it, instant = eInkMode) } }
 
             Box(
                 modifier = Modifier
@@ -617,7 +627,17 @@ class ReaderActivity : BaseActivity() {
                 isAutoScrolling = false
                 isKeyHeld = true
                 val step = screenHeight * ViewConfiguration.getKeyRepeatDelay() / 5000f
-                easing.scrollBy(direction * step, scope)
+                if (easing.instant) {
+                    // E-ink smears a steady scroll, so it goes a screen at once from the start of the hold,
+                    // at the same pace
+                    heldKeyScroll += direction * step
+                    if (event.nativeKeyEvent.repeatCount == 1 || abs(heldKeyScroll) >= screenHeight) {
+                        heldKeyScroll = 0f
+                        easing.scrollBy(direction * screenHeight, scope)
+                    }
+                } else {
+                    easing.scrollBy(direction * step, scope)
+                }
             }
             return true
         }

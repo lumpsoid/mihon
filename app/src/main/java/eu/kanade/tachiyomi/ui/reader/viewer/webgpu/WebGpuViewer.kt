@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.webgpu
 import android.content.Context
 import android.graphics.Rect
 import android.os.SystemClock
+import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -66,6 +67,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.util.LocalEInkMode
 import java.io.FilterInputStream
 import java.lang.ref.WeakReference
 import java.util.TreeSet
@@ -1067,7 +1069,7 @@ open class WebGpuViewer(
 
     @Composable
     override fun Content(modifier: Modifier) {
-        ImageViewer(modifier = modifier.mouseWheelInput(this), state = viewerState)
+        ImageViewer(modifier = modifier.mouseWheelInput(this, instant = LocalEInkMode.current), state = viewerState)
     }
 
     // A step of the library's own pinch, which is private: the page moves by the focus' offset from the screen's
@@ -1628,6 +1630,15 @@ open class WebGpuViewer(
         }
     }
 
+    /** [ImagePage.animateTo], landing at once in e-ink mode. */
+    private fun ImagePage.moveTo(targetX: Float, targetY: Float, targetScale: Float = scale) {
+        if (general.eInkMode) {
+            animateTo(targetX = targetX, targetY = targetY, targetScale = targetScale, animationSpec = snap())
+        } else {
+            animateTo(targetX = targetX, targetY = targetY, targetScale = targetScale)
+        }
+    }
+
     /** Animates [page] to where a fresh install would place it, e.g. once its trim is known. */
     private fun rehome(page: ImagePage.ImageSingle) {
         val fromX = page.x
@@ -1649,7 +1660,7 @@ open class WebGpuViewer(
         page.x = fromX
         page.y = fromY
         page.scale = fromScale
-        page.animateTo(targetX = toX, targetY = toY, targetScale = toScale)
+        page.moveTo(targetX = toX, targetY = toY, targetScale = toScale)
     }
 
     private fun applyWideZoomIfNeeded(page: ImagePage.ImageSingle): Boolean {
@@ -1964,7 +1975,8 @@ open class WebGpuViewer(
             else -> 0
         }
 
-        if (direction != 0 && fromSpread != null) {
+        // E-ink smears a turn, so the page there just changes
+        if (direction != 0 && fromSpread != null && !general.eInkMode) {
             animateTurn(direction, fromSpread)
         } else {
             viewerState.invalidate()
@@ -1993,7 +2005,7 @@ open class WebGpuViewer(
                 val x = (currentX - c / page.scale).coerceIn(minX, maxX)
 
                 if (!currentX.closeTo(x)) {
-                    page.animateTo(targetX = x, targetY = page.y)
+                    page.moveTo(targetX = x, targetY = page.y)
                     return
                 }
             }
@@ -2013,7 +2025,7 @@ open class WebGpuViewer(
                 val x = (currentX + c / page.scale).coerceIn(minX, maxX)
 
                 if (!currentX.closeTo(x)) {
-                    page.animateTo(targetX = x, targetY = page.y)
+                    page.moveTo(targetX = x, targetY = page.y)
                     return
                 }
             }

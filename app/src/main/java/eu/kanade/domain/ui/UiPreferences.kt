@@ -1,5 +1,6 @@
 package eu.kanade.domain.ui
 
+import android.content.Context
 import android.text.format.DateFormat
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -9,6 +10,7 @@ import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
+import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.system.isDynamicColorAvailable
 import logcat.LogPriority
 import tachiyomi.core.common.preference.Preference
@@ -23,6 +25,7 @@ import java.util.Locale
 @Inject
 @SingleIn(AppScope::class)
 class UiPreferences(
+    context: Context,
     preferenceStore: PreferenceStore,
 ) {
 
@@ -48,6 +51,12 @@ class UiPreferences(
     val tabletUiMode: Preference<TabletUiMode> = preferenceStore.getEnum("tablet_ui_mode", TabletUiMode.AUTOMATIC)
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
+
+    /** Drops animations and slows live updates down for e-ink screens. */
+    val eInkMode: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_eink_mode",
+        context.animatorDurationScale == 0f,
+    )
 
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {

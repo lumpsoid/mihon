@@ -167,6 +167,11 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.imagesInDescription,
                     title = stringResource(MR.strings.pref_display_images_description),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.eInkMode,
+                    title = stringResource(MR.strings.pref_eink_mode),
+                    subtitle = stringResource(MR.strings.pref_eink_mode_summary),
+                ),
             ),
         )
     }

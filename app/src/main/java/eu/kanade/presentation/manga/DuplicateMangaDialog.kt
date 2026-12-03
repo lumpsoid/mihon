@@ -75,6 +75,7 @@ import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
@@ -179,6 +180,7 @@ private fun DuplicateMangaListItem(
 ) {
     val source by produceState<Source?>(initialValue = null) { value = getSource() }
     val manga = duplicate.manga
+    val eInkMode = LocalEInkMode.current
     Column(
         modifier = Modifier
             .width(MangaCardWidth)
@@ -197,7 +199,7 @@ private fun DuplicateMangaListItem(
             MangaCover.Book(
                 data = ImageRequest.Builder(LocalContext.current)
                     .data(manga)
-                    .crossfade(true)
+                    .crossfade(!eInkMode)
                     .build(),
                 modifier = Modifier.fillMaxWidth(),
             )

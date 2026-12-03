@@ -249,7 +249,13 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                     .build(),
             )
 
-            crossfade((300 * this@App.animatorDurationScale).toInt())
+            // The loader is built once, so an E-ink mode change applies from the next app start
+            val crossfadeMillis = if (uiPreferences.eInkMode.get()) {
+                0
+            } else {
+                (300 * this@App.animatorDurationScale).toInt()
+            }
+            crossfade(crossfadeMillis)
             allowRgb565(DeviceUtil.isLowRamDevice(this@App))
             if (networkPreferences.verboseLogging.get()) logger(DebugLogger())
 

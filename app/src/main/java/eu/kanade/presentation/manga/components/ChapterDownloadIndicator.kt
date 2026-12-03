@@ -37,8 +37,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.IndeterminateProgressIndicator
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 enum class ChapterDownloadAction {
@@ -135,7 +137,14 @@ private fun DownloadingIndicator(
         val downloadProgress = downloadProgressProvider()
         val indeterminate = downloadState == Download.State.QUEUE ||
             (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
-        if (indeterminate) {
+        if (indeterminate && LocalEInkMode.current) {
+            // A spinning wave smears on e-ink, so a waiting download shows a still hourglass there
+            IndeterminateProgressIndicator(
+                modifier = IndicatorModifier,
+                color = color,
+                strokeWidth = IndicatorStrokeWidth,
+            )
+        } else if (indeterminate) {
             CircularWavyProgressIndicator(
                 modifier = IndicatorModifier,
                 color = color,

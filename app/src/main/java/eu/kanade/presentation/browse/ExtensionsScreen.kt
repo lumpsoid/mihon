@@ -1,6 +1,7 @@
 package eu.kanade.presentation.browse
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -67,6 +67,7 @@ import mihon.icons.materialsymbols.rounded.VerifiedUser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.IndeterminateProgressIndicator
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -75,6 +76,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -370,8 +372,9 @@ private fun ExtensionItemIcon(
         contentAlignment = Alignment.Center,
     ) {
         val idle = installStep.isCompleted()
-        if (!idle) {
-            CircularProgressIndicator(
+        val eInkMode = LocalEInkMode.current
+        if (!idle && !eInkMode) {
+            IndeterminateProgressIndicator(
                 modifier = Modifier.size(48.dp),
                 strokeWidth = 2.dp,
             )
@@ -387,6 +390,15 @@ private fun ExtensionItemIcon(
                 .matchParentSize()
                 .padding(padding),
         )
+        // The extension icon covers a still hourglass drawn behind it, so in e-ink mode it sits on top as a badge
+        if (!idle && eInkMode) {
+            IndeterminateProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                    .size(20.dp),
+            )
+        }
     }
 }
 

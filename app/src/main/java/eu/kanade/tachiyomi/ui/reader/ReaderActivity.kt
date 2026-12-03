@@ -523,18 +523,21 @@ class ReaderActivity : BaseActivity() {
 
     /**
      * Scrolls a screen's height, or turns a page, every [ReaderPreferences.autoScrollInterval] seconds.
+     * A scrolling viewer moves smoothly, or in e-ink mode a whole screen at once.
      */
     @Composable
     private fun AutoScroll() {
         val viewer by viewerFlow.collectAsState()
         val interval by readerPreferences.autoScrollInterval.collectAsState()
         val screenHeight = LocalWindowInfo.current.containerSize.height
-        LaunchedEffect(viewer, interval, screenHeight) {
+        val eInkMode = LocalEInkMode.current
+        LaunchedEffect(viewer, interval, screenHeight, eInkMode) {
             val current = viewer ?: return@LaunchedEffect
-            if (!current.isScrollable) {
+            if (!current.isScrollable || eInkMode) {
                 while (true) {
                     delay(interval.seconds)
-                    current.moveForward()
+                    // E-ink smears a slow scroll, so a scrolling viewer moves a whole screen at once
+                    if (current.isScrollable) current.scrollBy(screenHeight.toFloat()) else current.moveForward()
                 }
             }
             // Each frame scrolls by how long it took, so the speed holds at any refresh rate

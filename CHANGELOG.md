@@ -31,13 +31,15 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Display extension store icon in the extension store list if provided ([@hazptr](https://github.com/hazptr)) ([#4368](https://github.com/mihonapp/mihon/pull/4368))
 - Support zooming in and out in the reader with Ctrl + mouse wheel ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll or turn pages on their own in the reader, at a set speed, from controls in the reader menu (Settings → Reader → Auto scroll) ([@Guzmazow](https://github.com/Guzmazow), [@AntsyLich](https://github.com/AntsyLich)) ([#2291](https://github.com/mihonapp/mihon/pull/2291))
-- Add an e-ink mode that turns pages, scrolls, auto scrolls and zooms in the reader in one step, shows its menu without sliding, shows loading as a still icon instead of a spinning one, and shows progress as a number that updates every two seconds instead of a filling bar or ring (Settings → Appearance → E-ink mode) ([@lumpsoid](https://github.com/lumpsoid))
+- Add an e-ink mode that turns pages, scrolls, auto scrolls and zooms in the reader in one step, moves the long strip one step per swipe, shows its menu without sliding, shows loading as a still icon instead of a spinning one, and shows progress as a number that updates every two seconds instead of a filling bar or ring (Settings → Appearance → E-ink mode) ([@lumpsoid](https://github.com/lumpsoid))
+- Set how far a tap, key or auto scroll moves the long strip (Settings → Reader → Scroll amount) ([@lumpsoid](https://github.com/lumpsoid))
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 - Keep online chapters cached for a day instead of up to a size limit ([@AntsyLich](https://github.com/AntsyLich))
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
 - Use the installed WebView's Chrome version in the default user agent ([@AwkwardPeak7](https://github.com/AwkwardPeak7)) ([#4224](https://github.com/mihonapp/mihon/pull/4224))
+- The high quality long strip moves as far per tap as the classic one ([@lumpsoid](https://github.com/lumpsoid))
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

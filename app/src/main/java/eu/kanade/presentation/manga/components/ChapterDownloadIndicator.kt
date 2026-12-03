@@ -41,6 +41,7 @@ import tachiyomi.presentation.core.components.IndeterminateProgressIndicator
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 enum class ChapterDownloadAction {
@@ -137,8 +138,11 @@ private fun DownloadingIndicator(
         val downloadProgress = downloadProgressProvider()
         val indeterminate = downloadState == Download.State.QUEUE ||
             (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
-        if (indeterminate && LocalEInkMode.current) {
-            // A spinning wave smears on e-ink, so a waiting download shows a still hourglass there
+        val eInkMode = LocalEInkMode.current
+        val showPercent = eInkMode && !indeterminate && downloadProgress >= 10
+        if (eInkMode && !showPercent) {
+            // A spinning wave smears on e-ink, so a download that is waiting or under 10% shows a still
+            // hourglass there
             IndeterminateProgressIndicator(
                 modifier = IndicatorModifier,
                 color = color,
@@ -154,6 +158,15 @@ private fun DownloadingIndicator(
                 // Only an active download waves, so a queued one reads as waiting
                 amplitude = if (downloadState == Download.State.DOWNLOADING) INDICATOR_AMPLITUDE else 0f,
                 wavelength = IndicatorWavelength,
+            )
+        } else if (showPercent) {
+            // A filling ring redraws on every change on e-ink, so there it is a still percentage
+            val percent = rememberEInkSampled { downloadProgress / 10 * 10 }
+            Text(
+                text = stringResource(MR.strings.progress_percent, percent),
+                color = color,
+                maxLines = 1,
+                style = MaterialTheme.typography.labelSmall,
             )
         } else {
             val animatedProgress by animateFloatAsState(
@@ -188,12 +201,14 @@ private fun DownloadingIndicator(
                 },
             )
         }
-        Icon(
-            imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
-            contentDescription = null,
-            modifier = ArrowModifier,
-            tint = color,
-        )
+        if (!showPercent) {
+            Icon(
+                imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
+                contentDescription = null,
+                modifier = ArrowModifier,
+                tint = color,
+            )
+        }
     }
 }
 

@@ -61,6 +61,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 
 @Composable
 fun DownloadQueueList(
@@ -311,6 +313,8 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
 ) {
     val progress by remember(download) { download.pagesProgressFlow() }.collectAsState(null)
     val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
+    val eInkMode = LocalEInkMode.current
+    val shownProgress = rememberEInkSampled { progress }
 
     Surface(
         modifier = modifier,
@@ -339,7 +343,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    progress?.let {
+                    shownProgress?.let {
                         Text(
                             text = "${it.downloadedPages}/${it.pageCount}",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -353,12 +357,15 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                 )
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = MaterialTheme.padding.extraSmall),
-                )
+                // A filling bar redraws on every page on e-ink, so there the page count is the progress
+                if (!eInkMode) {
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = MaterialTheme.padding.extraSmall),
+                    )
+                }
             }
             DownloadQueueItemMenu(
                 canMoveToTop = canMoveToTop,

@@ -67,6 +67,7 @@ import tachiyomi.presentation.core.components.IndeterminateProgressIndicator
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 
 class WebViewWindow(webContent: WebContent, val navigator: WebViewNavigator) {
     var state by mutableStateOf(WebViewState(webContent))
@@ -336,20 +337,10 @@ fun WebViewScreenContent(
                 when (val loadingState = currentWindow.state.loadingState) {
                     is LoadingState.Initializing -> if (eInkMode) {
                         // The sliding bar smears on e-ink, so there it is a still label
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            IndeterminateProgressIndicator(modifier = Modifier.size(16.dp))
-                            Text(
-                                text = stringResource(MR.strings.loading),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+                        EInkLoadingLabel(
+                            text = stringResource(MR.strings.loading),
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
                     } else {
                         LinearProgressIndicator(
                             modifier = Modifier
@@ -357,12 +348,20 @@ fun WebViewScreenContent(
                                 .align(Alignment.BottomCenter),
                         )
                     }
-                    is LoadingState.Loading -> LinearProgressIndicator(
-                        progress = { loadingState.progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.BottomCenter),
-                    )
+                    is LoadingState.Loading -> if (eInkMode) {
+                        val percent = rememberEInkSampled { (loadingState.progress * 10).toInt() * 10 }
+                        EInkLoadingLabel(
+                            text = stringResource(MR.strings.loading_with_progress, percent),
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    } else {
+                        LinearProgressIndicator(
+                            progress = { loadingState.progress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.BottomCenter),
+                        )
+                    }
                     else -> {}
                 }
             }
@@ -420,5 +419,25 @@ fun WebViewScreenContent(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun EInkLoadingLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IndeterminateProgressIndicator(modifier = Modifier.size(16.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }

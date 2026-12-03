@@ -838,8 +838,9 @@ open class WebGpuViewer(
             }
         }
         if (isContinuous) {
-            settingsViewModel.longStrip.collectChanges(scope) { old, _ ->
-                if (old != null) {
+            settingsViewModel.longStrip.collectChanges(scope) { old, new ->
+                // The scroll amount only changes how far a step goes, not the pages
+                if (old != null && (old.cropBorders != new.cropBorders || old.zoomOutDisabled != new.zoomOutDisabled)) {
                     onPageSettingsChanged()
                 }
             }

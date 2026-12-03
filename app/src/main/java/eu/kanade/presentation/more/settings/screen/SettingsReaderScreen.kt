@@ -338,6 +338,14 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_webtoon_side_padding),
                     valueText = { numberFormat.format(it / 100f) },
                 ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = readerPreferences.webtoonScrollAmount,
+                    valueRange = ReaderPreferences.let {
+                        it.WEBTOON_SCROLL_AMOUNT_MIN..it.WEBTOON_SCROLL_AMOUNT_MAX step it.WEBTOON_SCROLL_AMOUNT_STEP
+                    },
+                    title = stringResource(MR.strings.pref_webtoon_scroll_amount),
+                    valueText = { numberFormat.format(it / 100f) },
+                ),
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.readerHideThreshold,
                     entries = mapOf(

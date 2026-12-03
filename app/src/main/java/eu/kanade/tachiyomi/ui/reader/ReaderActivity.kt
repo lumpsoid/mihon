@@ -627,7 +627,7 @@ class ReaderActivity : BaseActivity() {
                 isAutoScrolling = false
                 isKeyHeld = true
                 val step = screenHeight * ViewConfiguration.getKeyRepeatDelay() / 5000f
-                if (settingsViewModel.general.value.eInkMode) {
+                if (easing.instant) {
                     // E-ink smears a steady scroll, so it goes a screen at once from the start of the hold,
                     // at the same pace
                     heldKeyScroll += direction * step

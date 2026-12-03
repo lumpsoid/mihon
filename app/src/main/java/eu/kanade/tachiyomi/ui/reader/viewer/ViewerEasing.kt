@@ -11,9 +11,9 @@ import kotlin.math.pow
 /**
  * Zooms and scrolls the [viewer] over the next frames rather than at once, each frame taking about a third of what is
  * left, so a step eases out like a pinch or a fling instead of jumping. Steps asked for meanwhile add to what is left,
- * and zoom around the focus given last.
+ * and zoom around the focus given last. With [instant], for e-ink screens, each step applies at once instead.
  */
-class ViewerEasing(val viewer: Viewer) {
+class ViewerEasing(val viewer: Viewer, val instant: Boolean) {
 
     private var pendingZoom = 1f
     private var zoomFocus = Offset.Zero
@@ -25,6 +25,7 @@ class ViewerEasing(val viewer: Viewer) {
 
     /** Eases in a zoom by [factor] around [focus], in pixels of the viewer's content, on [scope]'s frames. */
     fun zoomBy(factor: Float, focus: Offset, scope: CoroutineScope) {
+        if (instant) return viewer.zoomBy(factor, focus)
         pendingZoom *= factor
         zoomFocus = focus
         ease(scope)
@@ -32,6 +33,7 @@ class ViewerEasing(val viewer: Viewer) {
 
     /** Eases in scrolling by [distance] pixels on [scope]'s frames. */
     fun scrollBy(distance: Float, scope: CoroutineScope) {
+        if (instant) return viewer.scrollBy(distance)
         pendingScroll += distance
         ease(scope)
     }

@@ -128,6 +128,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 
@@ -239,7 +240,8 @@ class ReaderActivity : BaseActivity() {
             val keyViewer by viewerFlow.collectAsState()
             // Ends an ease in progress with its viewer, which is gone once replaced
             val keyScope = key(keyViewer) { rememberCoroutineScope() }
-            val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
+            val eInkMode = LocalEInkMode.current
+            val keyEasing = remember(keyViewer, eInkMode) { keyViewer?.let { ViewerEasing(it, instant = eInkMode) } }
 
             Box(
                 modifier = Modifier

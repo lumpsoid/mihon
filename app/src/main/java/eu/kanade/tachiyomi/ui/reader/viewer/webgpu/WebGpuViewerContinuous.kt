@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import tachiyomi.presentation.core.util.LocalEInkMode
 import kotlin.math.max
 
 class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = false) :
@@ -30,7 +31,7 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
 
     @Composable
     override fun Content(modifier: Modifier) {
-        ImageViewerContinuous(modifier = modifier.mouseWheelInput(this), state = state)
+        ImageViewerContinuous(modifier = modifier.mouseWheelInput(this, instant = LocalEInkMode.current), state = state)
     }
 
     // A step of the library's own pinch, which is private: it offsets x like the paged viewer does, but scrolls y

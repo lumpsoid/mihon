@@ -27,7 +27,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                IndeterminateProgressIndicator()
+                IndeterminateProgressIndicator(contentDescription = null)
                 Text(
                     text = stringResource(MR.strings.loading),
                     style = MaterialTheme.typography.bodyMedium,

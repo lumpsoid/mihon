@@ -434,7 +434,10 @@ private fun EInkLoadingLabel(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IndeterminateProgressIndicator(modifier = Modifier.size(16.dp))
+        IndeterminateProgressIndicator(
+            modifier = Modifier.size(16.dp),
+            contentDescription = null,
+        )
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,

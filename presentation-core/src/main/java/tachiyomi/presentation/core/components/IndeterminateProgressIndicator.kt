@@ -15,17 +15,21 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.LocalEInkMode
 
-/** Material's indeterminate spinner, or in e-ink mode a still hourglass, since a spinner smears there. */
+/**
+ * Material's indeterminate spinner, or in e-ink mode a still hourglass, since a spinner smears there.
+ * [contentDescription] is what the e-ink hourglass is announced as; pass null if a label beside it says so.
+ */
 @Composable
 fun IndeterminateProgressIndicator(
     modifier: Modifier = Modifier,
+    contentDescription: String? = stringResource(MR.strings.loading),
     color: Color = ProgressIndicatorDefaults.circularColor,
     strokeWidth: Dp = ProgressIndicatorDefaults.CircularStrokeWidth,
 ) {
     if (LocalEInkMode.current) {
         Icon(
             imageVector = MaterialSymbols.Rounded.HourglassEmpty,
-            contentDescription = stringResource(MR.strings.loading),
+            contentDescription = contentDescription,
             modifier = modifier.size(40.dp),
             tint = color,
         )

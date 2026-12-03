@@ -135,7 +135,7 @@ private fun DownloadingIndicator(
         val color = MaterialTheme.colorScheme.onSurfaceVariant
         val trackColor = color.copy(alpha = TRACK_ALPHA)
         val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
-        val downloadProgress = downloadProgressProvider()
+        val downloadProgress = rememberEInkSampled(downloadProgressProvider)
         val indeterminate = downloadState == Download.State.QUEUE ||
             (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
         val eInkMode = LocalEInkMode.current
@@ -161,7 +161,7 @@ private fun DownloadingIndicator(
             )
         } else if (showPercent) {
             // A filling ring redraws on every change on e-ink, so there it is a still percentage
-            val percent = rememberEInkSampled { downloadProgress / 10 * 10 }
+            val percent = downloadProgress / 10 * 10
             Text(
                 text = stringResource(MR.strings.progress_percent, percent),
                 color = color,

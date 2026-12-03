@@ -312,7 +312,6 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     modifier: Modifier = Modifier,
 ) {
     val progress by remember(download) { download.pagesProgressFlow() }.collectAsState(null)
-    val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
     val eInkMode = LocalEInkMode.current
     val shownProgress = rememberEInkSampled { progress }
 
@@ -359,6 +358,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 )
                 // A filling bar redraws on every page on e-ink, so there the page count is the progress
                 if (!eInkMode) {
+                    val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
                     LinearProgressIndicator(
                         progress = { animatedProgress },
                         modifier = Modifier

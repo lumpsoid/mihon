@@ -104,6 +104,7 @@ import tachiyomi.presentation.core.components.material.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import kotlin.math.roundToInt
@@ -122,6 +123,7 @@ fun MangaInfoBox(
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val eInkMode = LocalEInkMode.current
     Box(modifier = modifier) {
         // Backdrop
         val backdropGradientColors = listOf(
@@ -131,7 +133,7 @@ fun MangaInfoBox(
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(!eInkMode)
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -354,6 +356,7 @@ private fun MangaAndSourceTitlesLarge(
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
+    val eInkMode = LocalEInkMode.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -364,7 +367,7 @@ private fun MangaAndSourceTitlesLarge(
             modifier = Modifier.fillMaxWidth(0.65f),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(!eInkMode)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
@@ -394,6 +397,7 @@ private fun MangaAndSourceTitlesSmall(
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
+    val eInkMode = LocalEInkMode.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -407,7 +411,7 @@ private fun MangaAndSourceTitlesSmall(
                 .align(Alignment.Top),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(!eInkMode)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,

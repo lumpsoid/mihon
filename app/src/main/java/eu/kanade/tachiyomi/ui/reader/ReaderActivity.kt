@@ -316,7 +316,7 @@ class ReaderActivity : BaseActivity() {
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            IndeterminateProgressIndicator()
+                            IndeterminateProgressIndicator(contentDescription = null)
                             Text(stringResource(MR.strings.loading))
                         }
                     },

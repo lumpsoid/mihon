@@ -57,7 +57,7 @@ fun ReaderTransitionPage(
                 modifier = Modifier.padding(statusPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                IndeterminateProgressIndicator()
+                IndeterminateProgressIndicator(contentDescription = null)
                 Text(
                     text = stringResource(MR.strings.transition_pages_loading),
                     color = MaterialTheme.colorScheme.onBackground,

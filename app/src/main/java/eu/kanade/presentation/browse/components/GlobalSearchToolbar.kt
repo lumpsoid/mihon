@@ -32,6 +32,8 @@ import mihon.icons.materialsymbols.rounded.Keep
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 
 @Composable
 fun GlobalSearchToolbar(
@@ -48,6 +50,7 @@ fun GlobalSearchToolbar(
     onToggleResults: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
+    val eInkMode = LocalEInkMode.current
     Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
         Box {
             SearchToolbar(
@@ -58,7 +61,7 @@ fun GlobalSearchToolbar(
                 navigateUp = navigateUp,
                 scrollBehavior = scrollBehavior,
             )
-            if (progress in 1..<total) {
+            if (!eInkMode && progress in 1..<total) {
                 LinearProgressIndicator(
                     progress = { progress / total.toFloat() },
                     modifier = Modifier
@@ -126,6 +129,16 @@ fun GlobalSearchToolbar(
                     Text(text = stringResource(MR.strings.has_results))
                 },
             )
+
+            // A filling bar redraws on every source on e-ink, so there the progress is a count
+            if (eInkMode && progress in 1..<total) {
+                val shownProgress = rememberEInkSampled { progress }
+                Text(
+                    text = "$shownProgress/$total",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
 
         HorizontalDivider()

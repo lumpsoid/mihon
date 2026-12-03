@@ -126,7 +126,8 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
     }
 
     private fun scrollByHalfPage(direction: Int) {
-        state.animateScroll(direction * state.height / 2f)
+        val distance = direction * state.height / 2f
+        if (general.eInkMode) scrollBy(distance) else state.animateScroll(distance)
     }
 
     override fun moveRight() = scrollByHalfPage(1)

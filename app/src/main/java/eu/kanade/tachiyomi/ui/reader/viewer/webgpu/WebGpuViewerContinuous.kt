@@ -50,8 +50,9 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
 
     override val isScrollable = true
 
+    // Zoom scales the strip, so the step shrinks with it to cover the same share of the screen
     override val scrollStep: Float
-        get() = state.height * longStrip.scrollAmount / 100f
+        get() = state.height * longStrip.scrollAmount / 100f / state.scale
 
     private var scrollEnd: Job? = null
 

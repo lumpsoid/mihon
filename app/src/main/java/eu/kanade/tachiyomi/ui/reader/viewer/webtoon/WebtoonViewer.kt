@@ -202,8 +202,9 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
 
     override val isScrollable = true
 
+    // Zoom scales the strip, so the step shrinks with it to cover the same share of the screen
     override val scrollStep: Float
-        get() = recycler.originalHeight * longStrip.scrollAmount / 100f
+        get() = recycler.originalHeight * longStrip.scrollAmount / 100f / recycler.currentScale
 
     /** The fraction of a pixel [scrollBy] couldn't scroll yet, as the recycler only scrolls whole ones. */
     private var scrollRemainder = 0f

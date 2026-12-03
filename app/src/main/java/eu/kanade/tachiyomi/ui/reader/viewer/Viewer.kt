@@ -65,6 +65,11 @@ interface Viewer {
     val isScrollable: Boolean get() = false
 
     /**
+     * How far [moveForward] and [moveBackward] scroll, in pixels, if [isScrollable].
+     */
+    val scrollStep: Float get() = 0f
+
+    /**
      * Scrolls by [distance] pixels, at once, if [isScrollable].
      */
     fun scrollBy(distance: Float) {}

@@ -58,14 +58,10 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
     private val frame = WebtoonFrame(activity)
 
     /**
-     * Distance to scroll when the user taps on one side of the recycler view.
-     */
-    private val scrollDistance = activity.resources.displayMetrics.heightPixels * 3 / 4
-
-    /**
      * Layout manager of the recycler view.
      */
-    private val layoutManager = WebtoonLayoutManager(activity, scrollDistance)
+    // Lays out a whole screen ahead, as far as the largest step goes
+    private val layoutManager = WebtoonLayoutManager(activity, activity.resources.displayMetrics.heightPixels)
 
     private val settingsViewModel = activity.settingsViewModel
 
@@ -206,6 +202,9 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
 
     override val isScrollable = true
 
+    override val scrollStep: Float
+        get() = recycler.originalHeight * longStrip.scrollAmount / 100f
+
     /** The fraction of a pixel [scrollBy] couldn't scroll yet, as the recycler only scrolls whole ones. */
     private var scrollRemainder = 0f
 
@@ -259,24 +258,26 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
     }
 
     /**
-     * Scrolls up by [scrollDistance].
+     * Scrolls up by [scrollStep].
      */
     override fun moveBackward() {
+        val distance = scrollStep.toInt()
         if (general.usePageTransitions) {
-            recycler.smoothScrollBy(0, -scrollDistance)
+            recycler.smoothScrollBy(0, -distance)
         } else {
-            recycler.scrollBy(0, -scrollDistance)
+            recycler.scrollBy(0, -distance)
         }
     }
 
     /**
-     * Scrolls down by [scrollDistance].
+     * Scrolls down by [scrollStep].
      */
     override fun moveForward() {
+        val distance = scrollStep.toInt()
         if (general.usePageTransitions) {
-            recycler.smoothScrollBy(0, scrollDistance)
+            recycler.smoothScrollBy(0, distance)
         } else {
-            recycler.scrollBy(0, scrollDistance)
+            recycler.scrollBy(0, distance)
         }
     }
 

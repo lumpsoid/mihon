@@ -130,6 +130,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.collectAsState
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
@@ -183,6 +184,9 @@ class ReaderActivity : BaseActivity() {
 
     /** Whether the key being released was held, and so has scrolled already. */
     private var isKeyHeld = false
+
+    /** In e-ink mode, how far a held key has scrolled the long strip less than a screen, in pixels, still to go. */
+    private var heldKeyScroll = 0f
 
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
@@ -623,7 +627,17 @@ class ReaderActivity : BaseActivity() {
                 isAutoScrolling = false
                 isKeyHeld = true
                 val step = screenHeight * ViewConfiguration.getKeyRepeatDelay() / 5000f
-                easing.scrollBy(direction * step, scope)
+                if (settingsViewModel.general.value.eInkMode) {
+                    // E-ink smears a steady scroll, so it goes a screen at once from the start of the hold,
+                    // at the same pace
+                    heldKeyScroll += direction * step
+                    if (event.nativeKeyEvent.repeatCount == 1 || abs(heldKeyScroll) >= screenHeight) {
+                        heldKeyScroll = 0f
+                        easing.scrollBy(direction * screenHeight, scope)
+                    }
+                } else {
+                    easing.scrollBy(direction * step, scope)
+                }
             }
             return true
         }

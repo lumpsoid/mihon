@@ -170,6 +170,7 @@
     <!-- Operations -->
     <string name="loading">Loading…</string>
     <string name="progress_percent">%d%%</string>
+    <string name="loading_with_progress">Loading… (%d%%)</string>
     <string name="internal_error">InternalError: Check crash logs for further information</string>
 
     <!-- Shortcuts-->

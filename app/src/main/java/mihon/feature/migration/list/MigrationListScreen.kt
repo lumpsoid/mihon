@@ -80,7 +80,8 @@ fun MigrationListScreen(
         }
         is MigrationListViewModel.Dialog.Progress -> {
             MigrationProgressDialog(
-                progress = dialog.progress,
+                migratedCount = dialog.migratedCount,
+                totalCount = dialog.totalCount,
                 exitMigration = viewModel::cancelMigrate,
             )
         }

@@ -523,21 +523,24 @@ class ReaderActivity : BaseActivity() {
 
     /**
      * Scrolls a screen's height, or turns a page, every [ReaderPreferences.autoScrollInterval] seconds.
-     * A scrolling viewer moves smoothly, or in e-ink mode a whole screen at once.
+     * A scrolling viewer moves smoothly, or in e-ink mode a step of the scroll amount at once.
      */
     @Composable
     private fun AutoScroll() {
         val viewer by viewerFlow.collectAsState()
         val interval by readerPreferences.autoScrollInterval.collectAsState()
+        val scrollAmount by readerPreferences.webtoonScrollAmount.collectAsState()
         val screenHeight = LocalWindowInfo.current.containerSize.height
         val eInkMode = LocalEInkMode.current
-        LaunchedEffect(viewer, interval, screenHeight, eInkMode) {
+        LaunchedEffect(viewer, interval, scrollAmount, screenHeight, eInkMode) {
             val current = viewer ?: return@LaunchedEffect
             if (!current.isScrollable || eInkMode) {
                 while (true) {
-                    delay(interval.seconds)
-                    // E-ink smears a slow scroll, so a scrolling viewer moves a whole screen at once
-                    if (current.isScrollable) current.scrollBy(screenHeight.toFloat()) else current.moveForward()
+                    // A step is a share of a screen, so it comes as much sooner to keep the speed
+                    val wait = if (current.isScrollable) interval.seconds * scrollAmount / 100 else interval.seconds
+                    delay(wait)
+                    // E-ink smears a slow scroll, so a scrolling viewer moves a step at once
+                    if (current.isScrollable) current.scrollBy(current.scrollStep) else current.moveForward()
                 }
             }
             // Each frame scrolls by how long it took, so the speed holds at any refresh rate
@@ -631,12 +634,12 @@ class ReaderActivity : BaseActivity() {
                 isKeyHeld = true
                 val step = screenHeight * ViewConfiguration.getKeyRepeatDelay() / 5000f
                 if (easing.instant) {
-                    // E-ink smears a steady scroll, so it goes a screen at once from the start of the hold,
+                    // E-ink smears a steady scroll, so it goes a step at once from the start of the hold,
                     // at the same pace
                     heldKeyScroll += direction * step
-                    if (event.nativeKeyEvent.repeatCount == 1 || abs(heldKeyScroll) >= screenHeight) {
+                    if (event.nativeKeyEvent.repeatCount == 1 || abs(heldKeyScroll) >= viewer.scrollStep) {
                         heldKeyScroll = 0f
-                        easing.scrollBy(direction * screenHeight, scope)
+                        easing.scrollBy(direction * viewer.scrollStep, scope)
                     }
                 } else {
                     easing.scrollBy(direction * step, scope)
@@ -652,9 +655,8 @@ class ReaderActivity : BaseActivity() {
         when {
             action == Action.MENU -> toggleMenu()
             scrollsSmoothly -> {
-                // As far as a tap scrolls the classic long strip, eased in like the mouse wheel does
-                val step = screenHeight * 3 / 4
-                easing.scrollBy(direction * step, scope)
+                // As far as a tap scrolls the long strip, eased in like the mouse wheel does
+                easing.scrollBy(direction * viewer.scrollStep, scope)
             }
             action == Action.FORWARD -> viewer.moveForward()
             else -> viewer.moveBackward()

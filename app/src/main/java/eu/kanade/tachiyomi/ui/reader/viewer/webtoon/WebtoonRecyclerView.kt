@@ -59,6 +59,9 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 
     var doubleTapZoom = true
 
+    /** Whether zooms and zoom flings land at once instead of animating, for e-ink screens. */
+    var instantZoom = false
+
     var tapListener: ((MotionEvent) -> Unit)? = null
     var longTapListener: ((MotionEvent) -> Boolean)? = null
 
@@ -144,7 +147,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
             setScaleRate(currentScale)
         }
         animatorSet.playTogether(translationXAnimator, translationYAnimator, scaleAnimator)
-        animatorSet.duration = ANIMATOR_DURATION_TIME.toLong()
+        animatorSet.duration = if (instantZoom) 0 else ANIMATOR_DURATION_TIME.toLong()
         animatorSet.interpolator = DecelerateInterpolator()
         animatorSet.start()
         animatorSet.doOnEnd {
@@ -174,7 +177,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
             animatorSet.play(translationYAnimator)
         }
 
-        animatorSet.duration = 400
+        animatorSet.duration = if (instantZoom) 0 else 400
         animatorSet.interpolator = DecelerateInterpolator()
         animatorSet.start()
 

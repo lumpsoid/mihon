@@ -187,11 +187,15 @@ open class ReaderPageImageView @JvmOverloads constructor(
                 }
 
                 val targetScale = height.toFloat() / sHeight.toFloat()
-                animateScaleAndCenter(targetScale, point)!!
-                    .withDuration(500)
-                    .withEasing(EASE_IN_OUT_QUAD)
-                    .withInterruptible(true)
-                    .start()
+                if (config!!.eInkMode) {
+                    setScaleAndCenter(targetScale, point)
+                } else {
+                    animateScaleAndCenter(targetScale, point)!!
+                        .withDuration(500)
+                        .withEasing(EASE_IN_OUT_QUAD)
+                        .withInterruptible(true)
+                        .start()
+                }
             }
         }
     }
@@ -280,6 +284,10 @@ open class ReaderPageImageView @JvmOverloads constructor(
         (pageView as? SubsamplingScaleImageView)?.let { view ->
 
             val target = fn(view.center ?: return, view)
+            if (config?.eInkMode == true) {
+                view.setScaleAndCenter(view.scale, target)
+                return
+            }
             view.animateCenter(target)!!
                 .withEasing(EASE_OUT_QUAD)
                 .withDuration(250)
@@ -495,6 +503,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val cropBorders: Boolean = false,
         val zoomStartPosition: ZoomStartPosition = ZoomStartPosition.CENTER,
         val landscapeZoom: Boolean = false,
+        /** Pans and zooms at once instead of animating, for e-ink screens. */
+        val eInkMode: Boolean = false,
     )
 
     enum class ZoomStartPosition {

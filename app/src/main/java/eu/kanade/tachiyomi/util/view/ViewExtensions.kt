@@ -20,6 +20,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.compositionContext
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.core.view.inputmethod.EditorInfoCompat
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.domain.base.BasePreferences
@@ -34,6 +36,11 @@ inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
     crossinline content: @Composable () -> Unit,
 ) {
+    // On the decor view, so every Compose view in the window uses it, the reader's included
+    window.decorView.compositionContext = window.decorView.createLifecycleAwareWindowRecomposer(
+        EInkMotionDurationScale(appGraph.uiPreferences.eInkMode),
+        lifecycle,
+    )
     setContent(parent) {
         TachiyomiTheme {
             CompositionLocalProvider(

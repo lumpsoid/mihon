@@ -139,9 +139,10 @@ private fun DownloadingIndicator(
         val indeterminate = downloadState == Download.State.QUEUE ||
             (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
         val eInkMode = LocalEInkMode.current
-        val showPercent = eInkMode && !indeterminate
-        if (indeterminate && eInkMode) {
-            // A spinning wave smears on e-ink, so a waiting download shows a still hourglass there
+        val showPercent = eInkMode && !indeterminate && downloadProgress >= 10
+        if (eInkMode && !showPercent) {
+            // A spinning wave smears on e-ink, so a download that is waiting or under 10% shows a still
+            // hourglass there
             IndeterminateProgressIndicator(
                 modifier = IndicatorModifier,
                 color = color,

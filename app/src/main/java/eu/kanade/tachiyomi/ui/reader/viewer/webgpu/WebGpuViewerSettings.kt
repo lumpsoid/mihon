@@ -46,6 +46,7 @@ import ca.mpreg.webgpuviewer.renderer.Sampler
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.presentation.reader.settings.ScrollAmountItem
 import eu.kanade.presentation.reader.settings.TapZonesItems
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -130,6 +131,12 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
                 viewModel.preferences.continuousMinWidth.set(it)
             },
             pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+
+        val webtoonScrollAmount by viewModel.preferences.webtoonScrollAmount.collectAsState()
+        ScrollAmountItem(
+            value = webtoonScrollAmount,
+            onChange = viewModel.preferences.webtoonScrollAmount::set,
         )
 
         if (resolved == ReadingMode.CONTINUOUS_VERTICAL) {

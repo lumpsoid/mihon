@@ -34,7 +34,8 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         private set
     private var firstVisibleItemPosition = 0
     private var lastVisibleItemPosition = 0
-    private var currentScale = DEFAULT_RATE
+    var currentScale = DEFAULT_RATE
+        private set
     var zoomOutDisabled = false
         set(value) {
             field = value

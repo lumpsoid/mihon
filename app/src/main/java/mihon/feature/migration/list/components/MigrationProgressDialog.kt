@@ -11,10 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.DialogProperties
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.rememberEInkSampled
 
 @Composable
 fun MigrationProgressDialog(
-    progress: Float,
+    migratedCount: Int,
+    totalCount: Int,
     exitMigration: () -> Unit,
 ) {
     AlertDialog(
@@ -25,7 +28,18 @@ fun MigrationProgressDialog(
             }
         },
         text = {
-            if (!progress.isNaN()) {
+            if (LocalEInkMode.current) {
+                // A filling bar redraws on every manga on e-ink, so there the progress is a count
+                val shownCount = rememberEInkSampled { migratedCount }
+                Text(
+                    text = stringResource(
+                        MR.strings.migrationListScreen_progressDialog_count,
+                        shownCount,
+                        totalCount,
+                    ),
+                )
+            } else {
+                val progress = if (totalCount == 0) 0f else migratedCount.toFloat() / totalCount
                 val progressAnimated by animateFloatAsState(
                     targetValue = progress,
                     animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,

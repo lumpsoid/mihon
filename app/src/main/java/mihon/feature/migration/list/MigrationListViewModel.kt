@@ -1,6 +1,5 @@
 package mihon.feature.migration.list
 
-import androidx.annotation.FloatRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
@@ -266,8 +265,8 @@ class MigrationListViewModel(
 
     private fun migrateMangas(replace: Boolean) {
         migrateJob = viewModelScope.launch(Dispatchers.IO) {
-            state.update { it.copy(dialog = Dialog.Progress(0f)) }
             val items = items
+            state.update { it.copy(dialog = Dialog.Progress(migratedCount = 0, totalCount = items.size)) }
             try {
                 items.forEachIndexed { index, manga ->
                     try {
@@ -287,7 +286,7 @@ class MigrationListViewModel(
                         logcat(LogPriority.WARN, throwable = e)
                     }
                     state.update {
-                        it.copy(dialog = Dialog.Progress((index.toFloat() / items.size).coerceAtMost(1f)))
+                        it.copy(dialog = Dialog.Progress(migratedCount = index + 1, totalCount = items.size))
                     }
                 }
 
@@ -366,7 +365,7 @@ class MigrationListViewModel(
 
     sealed interface Dialog {
         data class Migrate(val copy: Boolean, val totalCount: Int, val skippedCount: Int) : Dialog
-        data class Progress(@FloatRange(0.0, 1.0) val progress: Float) : Dialog
+        data class Progress(val migratedCount: Int, val totalCount: Int) : Dialog
         data object Exit : Dialog
     }
 

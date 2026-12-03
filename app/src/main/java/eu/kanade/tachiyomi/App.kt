@@ -18,8 +18,12 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.ImageResult
 import coil3.request.allowRgb565
-import coil3.request.crossfade
+import coil3.request.transitionFactory
+import coil3.transition.CrossfadeTransition
+import coil3.transition.Transition
+import coil3.transition.TransitionTarget
 import coil3.util.DebugLogger
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
@@ -249,13 +253,21 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                     .build(),
             )
 
-            // The loader is built once, so an E-ink mode change applies from the next app start
-            val crossfadeMillis = if (uiPreferences.eInkMode.get()) {
-                0
+            val crossfadeMillis = (300 * this@App.animatorDurationScale).toInt()
+            val crossfadeFactory = if (crossfadeMillis > 0) {
+                CrossfadeTransition.Factory(crossfadeMillis)
             } else {
-                (300 * this@App.animatorDurationScale).toInt()
+                Transition.Factory.NONE
             }
-            crossfade(crossfadeMillis)
+            // Decided per image, so turning e-ink mode on or off applies at once
+            transitionFactory(
+                object : Transition.Factory {
+                    override fun create(target: TransitionTarget, result: ImageResult): Transition {
+                        val factory = if (uiPreferences.eInkMode.get()) Transition.Factory.NONE else crossfadeFactory
+                        return factory.create(target, result)
+                    }
+                },
+            )
             allowRgb565(DeviceUtil.isLowRamDevice(this@App))
             if (networkPreferences.verboseLogging.get()) logger(DebugLogger())
 

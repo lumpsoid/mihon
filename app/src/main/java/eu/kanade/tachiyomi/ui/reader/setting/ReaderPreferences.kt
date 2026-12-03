@@ -100,6 +100,12 @@ class ReaderPreferences(
 
     val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", WEBTOON_PADDING_MIN)
 
+    /** How far a long strip moves in one step, in percent of the viewer's height. */
+    val webtoonScrollAmount: Preference<Int> = preferenceStore.getInt(
+        "webtoon_scroll_amount",
+        WEBTOON_SCROLL_AMOUNT_DEFAULT,
+    )
+
     val readerHideThreshold: Preference<ReaderHideThreshold> = preferenceStore.getEnum(
         "reader_hide_threshold",
         ReaderHideThreshold.LOW,
@@ -403,6 +409,11 @@ class ReaderPreferences(
     companion object {
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
+
+        const val WEBTOON_SCROLL_AMOUNT_MIN = 50
+        const val WEBTOON_SCROLL_AMOUNT_MAX = 100
+        const val WEBTOON_SCROLL_AMOUNT_STEP = 5
+        const val WEBTOON_SCROLL_AMOUNT_DEFAULT = 75
 
         const val MILLI_CONVERSION = 100
 

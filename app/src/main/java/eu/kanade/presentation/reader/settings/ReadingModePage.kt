@@ -168,6 +168,12 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
         pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
 
+    val webtoonScrollAmount by viewModel.preferences.webtoonScrollAmount.collectAsState()
+    ScrollAmountItem(
+        value = webtoonScrollAmount,
+        onChange = viewModel.preferences.webtoonScrollAmount::set,
+    )
+
     CheckboxItem(
         label = stringResource(MR.strings.pref_crop_borders),
         pref = viewModel.preferences.cropBordersWebtoon,
@@ -206,6 +212,23 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
     CheckboxItem(
         label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
         pref = viewModel.preferences.webtoonDisableZoomOut,
+    )
+}
+
+/** The long strip's step size, in percent of the viewer's height. */
+@Composable
+internal fun ScrollAmountItem(value: Int, onChange: (Int) -> Unit) {
+    val numberFormat = remember { NumberFormat.getPercentInstance() }
+    SliderItem(
+        value = value,
+        valueRange = ReaderPreferences.let { it.WEBTOON_SCROLL_AMOUNT_MIN..it.WEBTOON_SCROLL_AMOUNT_MAX },
+        steps = ReaderPreferences.let {
+            (it.WEBTOON_SCROLL_AMOUNT_MAX - it.WEBTOON_SCROLL_AMOUNT_MIN) / it.WEBTOON_SCROLL_AMOUNT_STEP - 1
+        },
+        label = stringResource(MR.strings.pref_webtoon_scroll_amount),
+        valueString = numberFormat.format(value / 100f),
+        onChange = onChange,
+        pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
 }
 

@@ -50,6 +50,10 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
 
     override val isScrollable = true
 
+    // Zoom scales the strip, so the step shrinks with it to cover the same share of the screen
+    override val scrollStep: Float
+        get() = state.height * longStrip.scrollAmount / 100f / state.scale
+
     private var scrollEnd: Job? = null
 
     override fun scrollBy(distance: Float) {
@@ -125,14 +129,14 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
         super.destroy()
     }
 
-    private fun scrollByHalfPage(direction: Int) {
-        val distance = direction * state.height / 2f
+    private fun scrollByStep(direction: Int) {
+        val distance = direction * scrollStep
         if (general.eInkMode) scrollBy(distance) else state.animateScroll(distance)
     }
 
-    override fun moveRight() = scrollByHalfPage(1)
+    override fun moveRight() = scrollByStep(1)
 
-    override fun moveLeft() = scrollByHalfPage(-1)
+    override fun moveLeft() = scrollByStep(-1)
 
     override fun moveToPage(page: ReaderPage) {
         super.moveToPage(page)

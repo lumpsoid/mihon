@@ -9,6 +9,12 @@
 ### Full-featured reader
 Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
 
+> [!NOTE]
+>
+> This is a fork of [Mihon](https://github.com/mihonapp/mihon) where we explore new ways for users to interact
+> with the app. It installs alongside Mihon as a separate app. Builds are on the
+> [releases page](https://github.com/lumpsoid/mihon/releases); please report issues with them here, not to Mihon.
+
 [![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
 [![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
 

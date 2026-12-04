@@ -7,7 +7,6 @@ on:
       - release
 
 env:
-  MIHON_GITHUB_RELEASE: true
   # A pushed tag names its own release; a merge into the release branch has no tag, so it gets one per run.
   TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('release-{0}', github.run_number) }}
 
@@ -64,6 +63,7 @@ jobs:
       - name: Build app
         run: ./gradlew assembleRelease -Pdist=github -Pinclude-telemetry=false -Penable-updater=false
         env:
+          MIHON_GITHUB_RELEASE: true
           storeFile: ${{ runner.temp }}/release.jks
           storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyAlias: ${{ secrets.ALIAS }}

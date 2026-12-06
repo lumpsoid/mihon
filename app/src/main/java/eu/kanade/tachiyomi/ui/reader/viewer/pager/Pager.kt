@@ -132,9 +132,7 @@ open class Pager(
                 isSwipe = null
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
-                if (isSwipe == null) {
-                    isSwipe = false
-                }
+                isSwipe = false
             }
             MotionEvent.ACTION_MOVE -> {
                 if (isSwipe == null) {
@@ -167,10 +165,15 @@ open class Pager(
     }
 
     /**
-     * Moves one page in the direction [ev] travelled from the swipe start, without animating.
+     * Moves one page in the direction [ev] travelled from the swipe start, without animating. A swipe
+     * that ends within touch slop of its start turns nothing.
      */
     private fun turnPage(ev: MotionEvent) {
-        val towardNext = if (pagesHorizontally) ev.x < swipeStartX else ev.y < swipeStartY
+        val travel = if (pagesHorizontally) ev.x - swipeStartX else ev.y - swipeStartY
+        if (abs(travel) <= touchSlop) {
+            return
+        }
+        val towardNext = travel < 0
         val lastItem = (adapter?.count ?: 0) - 1
         val nextItem = if (towardNext) currentItem + 1 else currentItem - 1
         val target = nextItem.coerceIn(0, maxOf(lastItem, 0))

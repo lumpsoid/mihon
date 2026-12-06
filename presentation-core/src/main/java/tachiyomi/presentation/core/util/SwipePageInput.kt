@@ -9,20 +9,22 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
  * Turns a swipe up or down into a jump of one page, instead of a drag and a fling, for e-ink screens. Does
- * nothing unless [enabled].
+ * nothing unless [enabled]. [topInset] is the height of a bar drawn over the top of the list.
  */
-fun Modifier.swipePageInput(state: LazyListState, enabled: Boolean): Modifier {
+fun Modifier.swipePageInput(state: LazyListState, enabled: Boolean, topInset: Dp = 0.dp): Modifier {
     if (!enabled) return this
-    return swipeScrollInput(state) {
+    return swipeScrollInput(state, topInset) {
         val layoutInfo = state.layoutInfo
-        pageStep(
-            viewport = layoutInfo.viewportSize.height -
+        VisiblePage(
+            height = layoutInfo.viewportSize.height -
                 layoutInfo.beforeContentPadding -
                 layoutInfo.afterContentPadding,
             lastRow = layoutInfo.visibleItemsInfo.lastOrNull()?.size ?: 0,
@@ -36,10 +38,10 @@ fun Modifier.swipePageInput(state: LazyListState, enabled: Boolean): Modifier {
  */
 fun Modifier.swipePageInput(state: LazyGridState, enabled: Boolean): Modifier {
     if (!enabled) return this
-    return swipeScrollInput(state) {
+    return swipeScrollInput(state, topInset = 0.dp) {
         val layoutInfo = state.layoutInfo
-        pageStep(
-            viewport = layoutInfo.viewportSize.height -
+        VisiblePage(
+            height = layoutInfo.viewportSize.height -
                 layoutInfo.beforeContentPadding -
                 layoutInfo.afterContentPadding,
             lastRow = layoutInfo.visibleItemsInfo.lastOrNull()?.size?.height ?: 0,
@@ -47,13 +49,16 @@ fun Modifier.swipePageInput(state: LazyGridState, enabled: Boolean): Modifier {
     }
 }
 
+/** The list's visible height without content padding, and the height of its last visible row. */
+private class VisiblePage(val height: Int, val lastRow: Int)
+
 // One row short of a page, so the last row stays in view
 private fun pageStep(viewport: Int, lastRow: Int): Float {
     return (viewport - lastRow).coerceAtLeast(viewport / 2).toFloat()
 }
 
-private fun Modifier.swipeScrollInput(state: ScrollableState, step: () -> Float): Modifier =
-    pointerInput(state) {
+private fun Modifier.swipeScrollInput(state: ScrollableState, topInset: Dp, visiblePage: () -> VisiblePage): Modifier =
+    pointerInput(state, topInset) {
         coroutineScope {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -75,7 +80,12 @@ private fun Modifier.swipeScrollInput(state: ScrollableState, step: () -> Float)
                     if (isSwipe == true) event.changes.forEach { it.consume() }
                     if (!change.pressed) {
                         if (isSwipe == true && !isMultiTouch) {
-                            val distance = if (drag.y < 0) step() else -step()
+                            val page = visiblePage()
+                            val step = pageStep(
+                                viewport = page.height - topInset.roundToPx(),
+                                lastRow = page.lastRow,
+                            )
+                            val distance = if (drag.y < 0) step else -step
                             launch { state.scrollBy(distance) }
                         }
                         break

@@ -361,7 +361,7 @@ private fun MangaScreenSmallImpl(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .swipePageInput(chapterListState, enabled = LocalEInkMode.current),
+                        .swipePageInput(chapterListState, enabled = LocalEInkMode.current, topInset = topPadding),
                     state = chapterListState,
                     contentPadding = PaddingValues(
                         start = contentPadding.calculateStartPadding(layoutDirection),

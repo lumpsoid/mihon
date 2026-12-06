@@ -3,12 +3,9 @@ on:
   push:
     tags:
       - v*
-    branches:
-      - release
 
 env:
-  # A pushed tag names its own release; a merge into the release branch has no tag, so it gets one per run.
-  TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('release-{0}', github.run_number) }}
+  TAG: ${{ github.ref_name }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -94,5 +91,5 @@ jobs:
             >
             > ### If you are unsure which version to download then go with `mihon-universal-${{ env.TAG }}.apk`
           files: mihon-*-${{ env.TAG }}.apk
-          prerelease: ${{ github.ref_type != 'tag' }}
+          prerelease: false
           fail_on_unmatched_files: true

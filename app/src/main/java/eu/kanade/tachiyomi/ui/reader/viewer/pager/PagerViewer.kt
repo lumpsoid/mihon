@@ -139,6 +139,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         }
 
         settingsViewModel.general.collectChanges(scope) { old, new ->
+            pager.turnsPageOnSwipe = new.eInkMode
             if (old != null && old.theme != new.theme) {
                 refreshAdapter()
             }

@@ -40,6 +40,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
 - Use the installed WebView's Chrome version in the default user agent ([@AwkwardPeak7](https://github.com/AwkwardPeak7)) ([#4224](https://github.com/mihonapp/mihon/pull/4224))
 - The high quality long strip moves as far per tap as the classic one ([@lumpsoid](https://github.com/lumpsoid))
+- The buttons under a manga's details no longer look greyed out and all share one colour; a custom update schedule and linked trackers now show a filled icon instead ([@lumpsoid](https://github.com/lumpsoid))
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

@@ -23,6 +23,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Fails before the build when the tag has no changelog section, so every release says what it changes.
+      - name: Write release notes
+        run: |
+          set -e
+
+          {
+            echo '> [!TIP]'
+            echo '>'
+            echo "> ### If you are unsure which version to download then go with \`mihon-universal-$TAG.apk\`"
+            echo
+          } > release-notes.md
+
+          awk -v heading="### [$TAG]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^##/ && !/^####/ { exit }
+            found { print }
+          ' CHANGELOG.md > changes.md
+
+          if ! grep -q '[^[:space:]]' changes.md; then
+            echo "CHANGELOG.md has no section for $TAG" >&2
+            exit 1
+          fi
+          cat changes.md >> release-notes.md
+
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -86,10 +110,7 @@ jobs:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           name: Mihon ${{ env.TAG }}
-          body: |
-            > [!TIP]
-            >
-            > ### If you are unsure which version to download then go with `mihon-universal-${{ env.TAG }}.apk`
+          body_path: release-notes.md
           files: mihon-*-${{ env.TAG }}.apk
           prerelease: false
           fail_on_unmatched_files: true

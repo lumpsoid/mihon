@@ -10,6 +10,43 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Fixed` - for any bug fixes.
 - `Other` - for technical stuff.
 
+## Fork releases
+
+Builds of [lumpsoid/mihon](https://github.com/lumpsoid/mihon), from its [releases page](https://github.com/lumpsoid/mihon/releases). They are made from Mihon's development version after v0.21.3, so they also have everything under [Unreleased] below. The e-ink items there are the same changes as here, gathered into one line for Mihon.
+
+### [v0.21.3-eink.3] - 2026-12-06
+#### Added
+- E-ink mode: dialogs, menus and sheets have a dark outline, so you can see where they end and the screen behind them starts
+
+#### Fixed
+- E-ink mode: a tapped cover is shown on a plain background, instead of over the manga page that could still be seen through it
+
+### [v0.21.3-eink.2] - 2026-12-06
+#### Changed
+- E-ink mode: in the paged reader, a swipe turns the page at once instead of dragging it along with your finger
+
+#### Fixed
+- E-ink mode: a swipe that ends back where it started, or that turns into a pinch, no longer turns the page
+- E-ink mode: swiping a list or grid by a page no longer cuts a row in half at the top; the row cut off at the bottom moves to the top, and grids no longer drift off their rows with each swipe
+
+### [v0.21.3-eink.1] - 2026-12-06
+The first release of this fork.
+
+#### Added
+- E-ink mode, for e-ink screens that show motion as smearing and ghosting (Settings → Appearance → E-ink mode). When it is on:
+  - the reader turns pages, scrolls and zooms in one step instead of sliding, with taps, keys, the mouse wheel and auto scroll, and auto scroll moves a whole screen at a time
+  - a swipe in the long strip moves it one step, and a swipe in lists and grids, such as the library, updates, history, the chapter list and source browsing, moves one page instead of scrolling
+  - the reader menu, moving between screens and opening menus have no animations
+  - loading shows a still hourglass instead of a spinning circle
+  - progress shows as a number, such as a percentage or "3 / 10", that updates every two seconds instead of a filling bar or ring: chapter downloads, the download queue, reader pages, web pages, migration and global search
+  - covers and images appear at once instead of fading in
+- Set how far a tap, key or auto scroll moves the long strip (Settings → Reader → Scroll amount)
+
+#### Changed
+- Installs as its own app next to Mihon instead of replacing it. Your Mihon library isn't carried over; to move it, create a backup in Mihon and restore it here
+- The high quality long strip moves as far per tap as the classic one
+- The buttons under a manga's details no longer look greyed out and all share one colour; a custom update schedule and linked trackers now show a filled icon instead
+
 ## [Unreleased]
 ### Added
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
@@ -40,7 +77,6 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
 - Use the installed WebView's Chrome version in the default user agent ([@AwkwardPeak7](https://github.com/AwkwardPeak7)) ([#4224](https://github.com/mihonapp/mihon/pull/4224))
 - The high quality long strip moves as far per tap as the classic one ([@lumpsoid](https://github.com/lumpsoid))
-- This fork installs as its own app next to Mihon instead of replacing it ([@lumpsoid](https://github.com/lumpsoid))
 - The buttons under a manga's details no longer look greyed out and all share one colour; a custom update schedule and linked trackers now show a filled icon instead ([@lumpsoid](https://github.com/lumpsoid))
 
 ### Improved

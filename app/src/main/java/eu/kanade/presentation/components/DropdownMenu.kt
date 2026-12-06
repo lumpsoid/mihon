@@ -23,6 +23,7 @@ import mihon.icons.materialsymbols.rounded.RadioButtonChecked
 import mihon.icons.materialsymbols.rounded.RadioButtonUnchecked
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.eInkModalBorder
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
 /**
@@ -46,6 +47,7 @@ fun DropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
+        border = eInkModalBorder(),
         content = content,
     )
 }

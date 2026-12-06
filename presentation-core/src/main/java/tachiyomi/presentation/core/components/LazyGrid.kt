@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.swipePageInput
 
 @Composable
 fun FastScrollLazyVerticalGrid(
@@ -42,6 +44,7 @@ fun FastScrollLazyVerticalGrid(
         endContentPadding = endContentPadding,
     ) {
         LazyVerticalGrid(
+            modifier = Modifier.swipePageInput(state, enabled = LocalEInkMode.current),
             columns = columns,
             state = state,
             contentPadding = contentPadding,

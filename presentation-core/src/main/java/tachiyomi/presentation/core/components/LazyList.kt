@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.util.LocalEInkMode
+import tachiyomi.presentation.core.util.swipePageInput
 
 /**
  * LazyColumn with scrollbar.
@@ -38,6 +40,7 @@ fun ScrollbarLazyColumn(
         propagateMinConstraints = true,
     ) {
         LazyColumn(
+            modifier = Modifier.swipePageInput(state, enabled = LocalEInkMode.current),
             state = state,
             contentPadding = contentPadding,
             reverseLayout = reverseLayout,
@@ -87,6 +90,7 @@ fun FastScrollLazyColumn(
         endContentPadding = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
     ) {
         LazyColumn(
+            modifier = Modifier.swipePageInput(state, enabled = LocalEInkMode.current),
             state = state,
             contentPadding = contentPadding,
             reverseLayout = reverseLayout,

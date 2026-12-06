@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -82,6 +83,7 @@ fun MangaCoverDialog(
 ) {
     val useNewRenderer = LocalContext.current.appGraph.basePreferences.highQualityRenderer.get()
     val view = LocalView.current
+    val backdropColor = if (LocalEInkMode.current) MaterialTheme.colorScheme.background else Color.Transparent
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -92,11 +94,7 @@ fun MangaCoverDialog(
     ) {
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            containerColor = if (LocalEInkMode.current) {
-                MaterialTheme.colorScheme.background
-            } else {
-                Color.Transparent
-            },
+            containerColor = backdropColor,
             bottomBar = {
                 Row(
                     modifier = Modifier
@@ -194,7 +192,7 @@ fun MangaCoverDialog(
                                     res.width,
                                     res.height,
                                     createMipMaps = true,
-                                    backgroundColor = 0,
+                                    backgroundColor = backdropColor.toArgb(),
                                     hdr = res.isHdr,
                                     hdrHeadroom = res.hdrHeadroom,
                                     gainmap = res.gainmap?.let {

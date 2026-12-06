@@ -4,8 +4,11 @@ import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.viewpager.widget.DirectionalViewPager
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
+import kotlin.math.abs
+import kotlin.math.hypot
 
 /**
  * Pager implementation that listens for tap and long tap and allows temporarily disabling touch
@@ -54,6 +57,22 @@ open class Pager(
      */
     private var isGestureDetectorEnabled = true
 
+    /** Turns one page at once per swipe, without dragging it, for e-ink screens. */
+    var turnsPageOnSwipe = false
+
+    private val pagesHorizontally = isHorizontal
+
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+    private var swipeStartX = 0f
+
+    private var swipeStartY = 0f
+
+    /**
+     * Whether the current gesture is a page swipe, or null until it is decided.
+     */
+    private var isSwipe: Boolean? = null
+
     /**
      * Dispatches a touch event.
      */
@@ -66,10 +85,14 @@ open class Pager(
     }
 
     /**
-     * Whether the given [ev] should be intercepted. Only used to prevent crashes when child
-     * views manipulate [requestDisallowInterceptTouchEvent].
+     * Decides page swipes in e-ink mode; otherwise only guards against crashes when child views
+     * manipulate [requestDisallowInterceptTouchEvent].
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (turnsPageOnSwipe) {
+            // Skipping super stops ViewPager from starting its own drag and animated settle.
+            return trackSwipe(ev)
+        }
         return try {
             super.onInterceptTouchEvent(ev)
         } catch (e: IllegalArgumentException) {
@@ -78,10 +101,14 @@ open class Pager(
     }
 
     /**
-     * Handles a touch event. Only used to prevent crashes when child views manipulate
-     * [requestDisallowInterceptTouchEvent].
+     * Handles page swipes in e-ink mode; otherwise only guards against crashes when child views
+     * manipulate [requestDisallowInterceptTouchEvent].
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (turnsPageOnSwipe) {
+            trackSwipe(ev)
+            return true
+        }
         return try {
             super.onTouchEvent(ev)
         } catch (e: NullPointerException) {
@@ -90,6 +117,65 @@ open class Pager(
             false
         } catch (e: IllegalArgumentException) {
             false
+        }
+    }
+
+    /**
+     * Follows the gesture until it is decided as a page swipe or not, and turns the page on release
+     * if it was one. Returns whether the gesture is a page swipe.
+     */
+    private fun trackSwipe(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                swipeStartX = ev.x
+                swipeStartY = ev.y
+                isSwipe = null
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (isSwipe == null) {
+                    isSwipe = false
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (isSwipe == null) {
+                    val dx = ev.x - swipeStartX
+                    val dy = ev.y - swipeStartY
+                    val distance = hypot(dx.toDouble(), dy.toDouble())
+                    if (distance > touchSlop) {
+                        val dragAlongPagingAxis = if (pagesHorizontally) {
+                            abs(dx) > abs(dy)
+                        } else {
+                            abs(dy) > abs(dx)
+                        }
+                        isSwipe = dragAlongPagingAxis
+                    }
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                val wasSwipe = isSwipe == true
+                if (wasSwipe) {
+                    turnPage(ev)
+                }
+                isSwipe = null
+                return wasSwipe
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                isSwipe = null
+            }
+        }
+        return isSwipe == true
+    }
+
+    /**
+     * Moves one page in the direction [ev] travelled from the swipe start, without animating.
+     */
+    private fun turnPage(ev: MotionEvent) {
+        val towardNext = if (pagesHorizontally) ev.x < swipeStartX else ev.y < swipeStartY
+        val lastItem = (adapter?.count ?: 0) - 1
+        val nextItem = if (towardNext) currentItem + 1 else currentItem - 1
+        val target = nextItem.coerceIn(0, maxOf(lastItem, 0))
+        if (target != currentItem) {
+            setCurrentItem(target, false)
         }
     }
 

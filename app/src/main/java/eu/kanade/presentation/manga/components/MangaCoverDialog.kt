@@ -66,6 +66,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.LocalEInkMode
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.source.local.isLocal
 
@@ -91,7 +92,11 @@ fun MangaCoverDialog(
     ) {
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            containerColor = Color.Transparent,
+            containerColor = if (LocalEInkMode.current) {
+                MaterialTheme.colorScheme.background
+            } else {
+                Color.Transparent
+            },
             bottomBar = {
                 Row(
                     modifier = Modifier

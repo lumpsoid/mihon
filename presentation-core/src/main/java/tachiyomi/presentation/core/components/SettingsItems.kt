@@ -60,6 +60,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.collectAsState
+import tachiyomi.presentation.core.util.eInkModalBorder
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 object SettingsItemsPaddings {
@@ -301,6 +302,7 @@ fun SelectItem(
             modifier = Modifier.exposedDropdownSize(),
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            border = eInkModalBorder(),
         ) {
             options.forEachIndexed { index, text ->
                 DropdownMenuItem(

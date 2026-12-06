@@ -64,6 +64,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.eInkModalBorder
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -344,6 +345,7 @@ private fun MigrationListItemAction(
                     expanded = menuExpanded,
                     onDismissRequest = closeMenu,
                     offset = DpOffset(8.dp, (-56).dp),
+                    border = eInkModalBorder(),
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel)) },
